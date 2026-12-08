@@ -14,22 +14,48 @@ export function navItem(key,label,active,attrs={}){
 export function btn(label,fn,cls=''){return h('button',{type:'button',class:('btn '+cls).trim(),onClick:fn},label);}
 
 // Fecha o seletor de período ao clicar fora (registrado uma única vez).
+// composedPath: um clique num dia redesenha o calendário; o alvo sai do DOM, mas o caminho original continua válido.
 let outsideBound=false;
-function bindOutside(){if(outsideBound)return;outsideBound=true;document.addEventListener('click',e=>{for(const p of document.querySelectorAll('.period-picker')){if(!p.contains(e.target)){const pop=p.querySelector('.period-pop');if(pop&&!pop.hidden){pop.hidden=true;p.querySelector('.period-btn')?.setAttribute('aria-expanded','false');}}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pop of document.querySelectorAll('.period-pop'))pop.hidden=true;});}
+function bindOutside(){if(outsideBound)return;outsideBound=true;document.addEventListener('click',e=>{const path=e.composedPath();for(const p of document.querySelectorAll('.period-picker')){if(!path.includes(p)){const pop=p.querySelector('.period-pop');if(pop&&!pop.hidden){pop.hidden=true;p.querySelector('.period-btn')?.setAttribute('aria-expanded','false');}}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const pop of document.querySelectorAll('.period-pop'))pop.hidden=true;});}
 
-/** Seletor de período estilo PRC: botão 🗓 com o intervalo + painel com atalhos e datas. */
+// Datas ISO (AAAA-MM-DD) tratadas como texto/UTC: sem efeito do fuso do navegador.
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const ym=s=>[Number(s.slice(0,4)),Number(s.slice(5,7))-1];
+const shiftMonth=([y,m],k)=>{const t=y*12+m+k;return [Math.floor(t/12),((t%12)+12)%12];};
+const clamp=(d,min,max)=>min&&d<min?min:max&&d>max?max:d;
+
+/** Seletor de período estilo PRC: botão 🗓 com o intervalo + atalhos + dois calendários (Início / Fim).
+ *  Dias fora da cobertura [min, max] ficam desabilitados; o intervalo só muda ao clicar em Aplicar ou num atalho. */
 export function periodPicker({preset,since,until,min,max,onPreset,onCustom}){
  bindOutside();
  const presetLabel=(PRESETS.find(p=>p[0]===preset)||PRESETS[3])[1];
  const pop=h('div',{class:'period-pop',hidden:true,role:'dialog','aria-label':'Selecionar período'});
+ const draft={since:clamp(since,min,max),until:clamp(until,min,max)};
+ if(draft.since>draft.until)draft.since=draft.until;
+ const view={from:ym(draft.since),to:ym(draft.until)};
+ const range=h('div',{class:'pp-range','aria-live':'polite'});
+ const calFrom=h('div',{class:'pp-cal'}),calTo=h('div',{class:'pp-cal'});
+ function calendar(node,which){
+  clear(node);const [y,m]=view[which];
+  const days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),lead=new Date(Date.UTC(y,m,1)).getUTCDay();
+  const nav=(k,label)=>{const target=shiftMonth([y,m],k),first=iso(target[0],target[1],1),last=iso(...shiftMonth(target,1),1);const off=(min&&last<=min)||(max&&first>max);return h('button',{type:'button',class:'pp-nav','aria-label':label,disabled:off,onClick:()=>{view[which]=target;draw();}},k<0?'‹':'›');};
+  const grid=h('div',{class:'pp-grid'});
+  for(let i=0;i<lead;i++)grid.append(h('span',{class:'pp-day empty'}));
+  for(let d=1;d<=days;d++){const date=iso(y,m,d),off=(min&&date<min)||(max&&date>max);
+   const cls=['pp-day'];if(date===draft.since||date===draft.until)cls.push('sel');else if(date>draft.since&&date<draft.until)cls.push('in');
+   grid.append(h('button',{type:'button',class:cls.join(' '),disabled:off,'aria-label':formatDateBR(date),'aria-pressed':String(date===draft[which==='from'?'since':'until']),onClick:()=>{if(which==='from'){draft.since=date;if(draft.until<date)draft.until=date;}else{draft.until=date;if(draft.since>date)draft.since=date;}draw();}},String(d)));}
+  node.append(h('div',{class:'pp-cal-title'},which==='from'?'Início':'Fim'),h('div',{class:'pp-cal-nav'},nav(-1,'Mês anterior'),h('span',{class:'pp-cal-month'},`${MONTHS[m]} ${y}`),nav(1,'Próximo mês')),h('div',{class:'pp-dow','aria-hidden':'true'},...['D','S','T','Q','Q','S','S'].map(t=>h('span',null,t))),grid);
+ }
+ function draw(){calendar(calFrom,'from');calendar(calTo,'to');range.textContent=`${formatDateBR(draft.since)} – ${formatDateBR(draft.until)}`;}
+ const close=()=>{pop.hidden=true;trigger.setAttribute('aria-expanded','false');};
  const trigger=h('button',{type:'button',class:'btn period-btn','aria-haspopup':'dialog','aria-expanded':'false',onClick:()=>{pop.hidden=!pop.hidden;trigger.setAttribute('aria-expanded',String(!pop.hidden));}},
   h('span',{class:'period-ic','aria-hidden':'true'},'🗓'),h('span',{class:'period-label'},`${formatDateBR(since)} – ${formatDateBR(until)} · ${presetLabel}`),h('span',{class:'period-caret','aria-hidden':'true'},'▾'));
- const presets=h('div',{class:'pp-presets'},...PRESETS.filter(p=>p[0]!=='custom').map(([id,label])=>h('button',{type:'button',class:'pp-preset'+(id===preset?' active':''),onClick:()=>{pop.hidden=true;onPreset(id);}},label)));
- const from=h('input',{type:'date',value:since,min,max,'aria-label':'De'}),to=h('input',{type:'date',value:until,min,max,'aria-label':'Até'});
- const range=h('div',{class:'pp-range'},`${formatDateBR(since)} – ${formatDateBR(until)}`);
- const sync=()=>{range.textContent=`${from.value?formatDateBR(from.value):'—'} – ${to.value?formatDateBR(to.value):'—'}`;};from.addEventListener('input',sync);to.addEventListener('input',sync);
- const dates=h('div',{class:'pp-dates'},h('label',{class:'pp-field'},h('span',null,'De'),from),h('label',{class:'pp-field'},h('span',null,'Até'),to),h('p',{class:'pp-hint'},'Escolha as datas e clique em Aplicar para um intervalo personalizado.'));
- pop.append(h('div',{class:'pp-body'},presets,dates),h('div',{class:'pp-foot'},range,h('div',{class:'pp-actions'},btn('Cancelar',()=>{pop.hidden=true;}),btn('Aplicar',()=>{pop.hidden=true;onCustom(from.value,to.value);},'primary'))));
+ const presets=h('div',{class:'pp-presets'},...PRESETS.filter(p=>p[0]!=='custom').map(([id,label])=>h('button',{type:'button',class:'pp-preset'+(id===preset?' active':''),onClick:()=>{close();onPreset(id);}},label)));
+ draw();
+ const cover=min&&max?h('p',{class:'pp-hint'},`Dados disponíveis de ${formatDateBR(min)} a ${formatDateBR(max)}. Clique no dia inicial e no final e depois em Aplicar.`):null;
+ pop.append(h('div',{class:'pp-body'},presets,h('div',{class:'pp-main'},h('div',{class:'pp-cals'},calFrom,calTo),cover)),h('div',{class:'pp-foot'},range,h('div',{class:'pp-actions'},btn('Cancelar',close),btn('Aplicar',()=>{close();onCustom(draft.since,draft.until);},'primary'))));
  return h('div',{class:'period-picker'},trigger,pop);
 }
 

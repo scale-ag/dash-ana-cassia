@@ -14,18 +14,30 @@
 .period-btn .period-ic{font-size:14px;line-height:1}
 .period-btn .period-label{font-variant-numeric:tabular-nums}
 .period-btn .period-caret{color:var(--muted);font-size:10px}
-.period-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:520px;max-width:94vw;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-pop,0 12px 40px rgba(0,0,0,.28));display:flex;flex-direction:column;overflow:hidden}
+.period-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:640px;max-width:94vw;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-pop,0 12px 40px rgba(0,0,0,.28));display:flex;flex-direction:column;overflow:hidden}
 .period-pop[hidden]{display:none}
 .pp-body{display:flex}
 .pp-presets{display:flex;flex-direction:column;gap:3px;padding:12px 10px;border-right:1px solid var(--border);min-width:150px;background:var(--bg)}
 .pp-preset{text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .pp-preset:hover{background:var(--accent-light);border-color:var(--border)}
 .pp-preset.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.pp-dates{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;padding:14px 16px;min-width:0}
-.pp-field{display:flex;flex-direction:column;gap:5px}
-.pp-field span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-.pp-field input{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 10px;min-height:36px}
-.pp-field input:focus{outline:none;border-color:var(--accent)}
+.pp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+.pp-cals{display:flex;gap:14px;min-width:0}
+.pp-cal{flex:1 1 0;min-width:0}
+.pp-cal-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.pp-cal-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 4px}
+.pp-cal-month{font-size:12.5px;font-weight:600}
+.pp-nav{width:24px;height:24px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pp-nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pp-nav:disabled{opacity:.35;cursor:default}
+.pp-dow,.pp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.pp-dow span{text-align:center;font-size:10px;color:var(--muted);padding:2px 0}
+.pp-day{aspect-ratio:1/1;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:50%;cursor:pointer;font:inherit;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-variant-numeric:tabular-nums}
+.pp-day:hover:not(:disabled):not(.empty){border-color:var(--accent)}
+.pp-day.empty{cursor:default}
+.pp-day:disabled{opacity:.28;cursor:not-allowed}
+.pp-day.in{background:var(--accent-light);border-radius:0}
+.pp-day.sel{background:var(--accent);color:#fff;font-weight:700}
 .pp-hint{font-size:11.5px;color:var(--muted);margin:0}
 .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--border);background:var(--bg)}
 .pp-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -129,6 +141,10 @@ table.dt.ana-dt .row-uncovered td{text-align:left;font-style:italic}
 @media(max-width:560px){
  .pp-body{flex-direction:column}
  .pp-presets{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--border);min-width:0}
+ .pp-cals{flex-direction:column;gap:8px}
+ .pp-day{aspect-ratio:auto;height:28px;border-radius:8px}
+ .pp-day.sel{border-radius:8px}
+ .pp-main{padding:10px 12px}
  .table-chart-pair table.dt.ana-dt tr > :first-child,table.dt.ana-dt .dim{max-width:150px;min-width:110px;white-space:normal}
  .kw-search{max-width:none}
 }
