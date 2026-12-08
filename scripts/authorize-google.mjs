@@ -8,6 +8,11 @@ const client=JSON.parse(await readFile(input,'utf8')).installed;
 if(!client?.client_id||!client?.client_secret)throw Error('Use um cliente OAuth para computador');
 const state=randomBytes(32).toString('hex'),verifier=randomBytes(48).toString('base64url');
 let credential=null,authorized=false;
+if(process.argv.includes('--resume')){
+ credential=JSON.parse(await readFile('.work/google-oauth.json','utf8'));
+ if(credential.client_id!==client.client_id||!credential.refresh_token)throw Error('Autorização salva divergente');
+ authorized=true;
+}
 const port=8789,redirect='http://127.0.0.1:'+port+'/oauth/callback';
 const page=body=>'<!doctype html><meta charset="utf-8"><title>Conectar Google — Ana Cassia</title><style>body{font:18px system-ui;max-width:750px;margin:60px auto;padding:24px}button,a{font:inherit;padding:12px}</style>'+body;
 const server=http.createServer(async(req,res)=>{

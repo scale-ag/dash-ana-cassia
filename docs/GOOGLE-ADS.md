@@ -1,6 +1,6 @@
 # Google Ads — Dra. Ana
 
-Conta 637-237-7933 (Dra Ana Pediatra - Maceió). Projeto Google Cloud exclusivo: Ana Cassia Dashboard, quixotic-tesla-517101-c2. Fuso America/Sao_Paulo, moeda BRL. Histórico previsto desde 01/11/2026. Google fica em google.html; nunca entra na Visão geral da Meta.
+Conta 637-237-7933 (Dra Ana Pediatra - Maceió). Projeto Google Cloud exclusivo: Ana Cassia Dashboard, quixotic-tesla-517101-c2. Fuso America/Maceio, moeda BRL. Histórico previsto desde 01/11/2026. Google fica em google.html; nunca entra na Visão geral da Meta.
 
 ## Coleta
 
@@ -16,6 +16,6 @@ Criar cliente OAuth do tipo computador no projeto próprio. Baixar o JSON pelo G
 
 ## Referência de conferência
 
-Google Ads, período fechado 01–06/12/2026, consultado pela sessão Valdirene: R$ 261,96, 38 cliques, 280 impressões, 8 conversões, CPC R$ 6,89 e CPA R$ 32,74. Campanha: [AMA] [SEARCH] [Maceio] - LP Imunid. Suplem. e Alergia. A ação Whatsapp aparece como secundária nas configurações; conferir a coluna Conversões e metas específicas da campanha, sem substituir por Todas as conversões. A comparação da primeira coleta automática ainda depende da conclusão da autorização.
+Google Ads, período fechado 01–06/12/2026, consultado pela sessão Valdirene: R$ 261,96, 38 cliques, 280 impressões, 8 conversões, CPC R$ 6,89 e CPA R$ 32,74. Campanha: [AMA] [SEARCH] [Maceio] - LP Imunid. Suplem. e Alergia. A ação Whatsapp aparece como secundária nas configurações; conferir a coluna Conversões e metas específicas da campanha, sem substituir por Todas as conversões. Primeira coleta real conciliada em 08/12/2026: os totais de 01-06/12 coincidem com essa referência. OAuth em produção, acesso Exploração aprovado e segredo GOOGLE_ADS_OAUTH salvo no GitHub.
 
 Tabelas de palavras-chave não equivalem a termos pesquisados. Localizações alcançadas usam presença; alvos de campanha são configuração atual e podem incluir raio, cidades e exclusões. As tabelas de localidades e ações não têm segmentação por grupo; isso é indicado na interface.
