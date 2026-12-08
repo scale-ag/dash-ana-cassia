@@ -24,6 +24,11 @@ jobs:
       - run: node scripts/collect.mjs
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      - name: Atualizar Google preservando a última coleta em caso de falha
+        continue-on-error: true
+        run: node scripts/collect-google.mjs
+        env:
+          GOOGLE_ADS_OAUTH: ${{ secrets.GOOGLE_ADS_OAUTH }}
       - run: npm run build
       - run: npm run validate
         env:
