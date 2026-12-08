@@ -36,8 +36,8 @@ function filters(){
 }
 function table(items,total,first='Data'){
  const pct=n=>n===null?'—':num(n)+'%';
- const headers=[first,'Gasto','Conversas','Custo / conversa','Leads','CPL','Cliques no link','CPC','Impressões','CTR','CPM','CR WhatsApp','CR leads','Visitas à página','Carregamento LP','Conv. LP'];
- const make=(label,m)=>{const w=m.funnels?.whatsapp,l=m.funnels?.leads;return h('tr',null,h('td',null,label),...[brl(m.spend),num(w?.results??null),brl(w?.cost??null),num(l?.results??null),brl(l?.cost??null),num(m.clicks),brl(m.cpc),num(m.impressions),pct(m.ctr),brl(m.cpm),pct(w?.rate??null),pct(l?.rate??null),num(m.landingViews??null),pct(m.landingRate??null),pct(m.leadPageRate??null)].map(v=>h('td',null,v)));};
+ const headers=[first,'Gasto','Conversas','Custo / conversa','Cliques no link','CPC','Impressões','CTR','CPM','CR WhatsApp','CR leads','Visitas à página','Carregamento LP','Conv. LP','Leads','CPL'];
+ const make=(label,m)=>{const w=m.funnels?.whatsapp,l=m.funnels?.leads;return h('tr',null,h('td',null,label),...[brl(m.spend),num(w?.results??null),brl(w?.cost??null),num(m.clicks),brl(m.cpc),num(m.impressions),pct(m.ctr),brl(m.cpm),pct(w?.rate??null),pct(l?.rate??null),num(m.landingViews??null),pct(m.landingRate??null),pct(m.leadPageRate??null),num(l?.results??null),brl(l?.cost??null)].map(v=>h('td',null,v)));};
  return h('div',{class:'ana-scroll'},h('table',{class:'ana-table','aria-label':first==='Data'?'Tabela diária':'Desempenho por '+first},h('thead',null,h('tr',null,...headers.map(x=>h('th',{scope:'col'},x)))),h('tbody',null,...items.map(x=>x.covered===false?h('tr',null,h('td',null,x.label),h('td',{colspan:headers.length-1},'Sem coleta neste dia')):make(x.label,x.metrics))),h('tfoot',null,make('Total do recorte',total))));
 }
 function detailOptions(){return {factor:state.tax?config.tax.factor:1,followsAvailable:snapshot.metrics_available?.follows};}
