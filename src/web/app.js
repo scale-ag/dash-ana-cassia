@@ -1,7 +1,7 @@
 import {h,clear} from './dom.js';
 import {renderComboChart} from './charts.js';
 import {dateInTimeZone,presetRange,formatDateBR,weekdayBR,isIsoDate} from './shared/dates.js';
-import {FUNNELS,VIEWS,classify,filterRows,metrics,daily,csvCell} from './shared/model.js';
+import {FUNNELS,VIEWS,classify,filterRows,metrics,daily,reportingOptions,reportingMetrics,reportingDaily,csvCell} from './shared/model.js';
 const $=id=>document.getElementById(id), brl=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n), num=n=>n===null?'—':new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(n);
 let config,snapshot,rows;const state={view:'geral',preset:'this_month',since:'',until:'',region:'',campaign:'',adset:'',ad:'',tax:true};
 function opts(view=state.view){const f=VIEWS[view]||FUNNELS[view];return {factor:state.tax?config.tax.factor:1,result:f.result,available:snapshot.metrics_available?.[f.result]!==false};}
@@ -33,8 +33,8 @@ function filters(){
  }node.append(button('↓ Exportar CSV',exportCsv));
 }
 function table(items,total,first='Data'){
- const headers=[first,'Gasto','Resultados','Custo / resultado','Cliques no link','CPC','Impressões','CTR','CPM'];
- const make=(label,m)=>h('tr',null,h('td',null,label),...[brl(m.spend),num(m.results),brl(m.cost),num(m.clicks),brl(m.cpc),num(m.impressions),m.ctr===null?'—':num(m.ctr)+'%',brl(m.cpm)].map(v=>h('td',null,v)));
+ const headers=[first,'Gasto',total.resultLabel||'Resultados','Custo / resultado','Cliques no link','CPC','Impressões','CTR','CPM'];
+ const make=(label,m)=>h('tr',null,h('td',null,label),...[brl(m.spend),m.breakdown?.length?m.breakdown.map(b=>`${num(b.results)} ${b.label}`).join(' · '):num(m.results),m.breakdown?.length?m.breakdown.map(b=>`${brl(b.cost)} / ${b.label==='conversas'?'conversa':'lead'}`).join(' · '):brl(m.cost),num(m.clicks),brl(m.cpc),num(m.impressions),m.ctr===null?'—':num(m.ctr)+'%',brl(m.cpm)].map(v=>h('td',null,v)));
  return h('div',{class:'ana-scroll'},h('table',{class:'ana-table'},h('thead',null,h('tr',null,...headers.map(x=>h('th',{scope:'col'},x)))),h('tbody',null,...items.map(x=>x.covered===false?h('tr',null,h('td',null,x.label),h('td',{colspan:8},'Sem coleta neste dia')):make(x.label,x.metrics))),h('tfoot',null,make('Total do recorte',total))));
 }
 function hierarchy(data,level=0){
@@ -58,7 +58,7 @@ function render(){
  const noFollowers=state.view==='seguidores'&&!Object.values(config.campaigns).some(c=>c.funnel==='seguidores');
  if(noFollowers)notes.push('Ainda não há campanha de seguidores. Esta visualização está preparada; os resultados aparecerão quando uma campanha desse objetivo for configurada.');
  $('banner').textContent=notes.join(' ');
- const main=clear($('main')),data=selectedRows(),o=opts(),m=metrics(data,o),f=VIEWS[state.view];
+ const main=clear($('main')),data=selectedRows(),o=reportingOptions(data,opts()),m=reportingMetrics(data,o),f=VIEWS[state.view];
  main.append(h('p',{class:'section-label'},`${f.label} · ${formatDateBR(state.since)} – ${formatDateBR(state.until)}`));
  const cards=h('section',{class:'ana-panel','aria-label':'Indicadores'});
  const pending=snapshot.kind==='pending';
@@ -70,17 +70,17 @@ function render(){
   for(const v of ['whatsapp','leads']){
    const t=metrics(data.filter(r=>r.funnel===v),opts(v));
    cards.append(card(FUNNELS[v].resultLabel,pending?'—':num(t.results),'result'));
-   if(state.view!=='geral'&&data.some(r=>r.funnel===v))cards.append(card(FUNNELS[v].costLabel,pending?'—':brl(t.cost)));
+   if(data.some(r=>r.funnel===v))cards.append(card(FUNNELS[v].costLabel,pending?'—':brl(t.cost)));
   }
  }
  if(VIEWS[state.view].region)cards.append(h('p',{class:'ana-note'},'Gasto, cliques e CPC incluem todas as campanhas desta região. Custos por conversa e por lead usam apenas o gasto do respectivo funil.'));
 
  cards.append(h('p',{class:'ana-note'},state.tax?`Imposto incluído · ${config.tax.label}`:'Imposto desativado · gasto bruto da Meta',h('br'),`Fuso dos dias: ${config.timezone}`));
- const panel=h('section',{class:'ana-panel'},h('h2',null,'Evolução diária'),h('p',{class:'ana-note'},f.result?'Resultados em barras · gasto e custo por resultado em linhas':'Cliques em barras · gasto e CPC em linhas. Resultados de funis diferentes não são somados.'));
- const chart=h('div');panel.append(chart);const points=daily(data,state,snapshot,o);
+ const panel=h('section',{class:'ana-panel'},h('h2',null,'Evolução diária'),h('p',{class:'ana-note'},o.result?'Resultados em barras · gasto e custo por resultado em linhas':'Cliques em barras · gasto e CPC em linhas. Resultados de funis diferentes não são somados.'));
+ const chart=h('div');panel.append(chart);const points=reportingDaily(data,state,snapshot,o);m.resultLabel=o.resultLabel;
  if(noFollowers)panel.append(h('div',{class:'loading-state'},'Nenhuma campanha de seguidores cadastrada.'));else if(pending)panel.append(h('div',{class:'loading-state'},'Os gráficos aparecerão após conectar a conta.'));else panel.append(table([...points].reverse().map(p=>({...p,label:`${formatDateBR(p.date)} · ${weekdayBR(p.date)}${p.partial?' *':''}`})),m));
  main.append(h('div',{class:'ana-grid'},cards,panel));
- if(!pending&&!noFollowers)renderComboChart(chart,{points,bars:[{key:f.result?'results':'clicks',label:f.result?f.resultLabel:'Cliques no link',color:'--chart-conv'}],lines:[{key:'spend',label:'Gasto',color:'--chart-gasto'},{key:f.result?'cost':'cpc',label:f.result?'Custo por resultado':'CPC',color:'--chart-cost'}],countFormat:num,moneyFormat:brl,countAxis:num,moneyAxis:num,title:'Evolução diária',countTitle:f.result?'Resultados':'Cliques'});
+ if(!pending&&!noFollowers)renderComboChart(chart,{points,bars:[{key:o.result?'results':'clicks',label:o.result?(o.resultLabel||f.resultLabel):'Cliques no link',color:'--chart-conv'}],lines:[{key:'spend',label:'Gasto',color:'--chart-gasto'},{key:o.result?'cost':'cpc',label:o.result?'Custo por resultado':'CPC',color:'--chart-cost'}],countFormat:num,moneyFormat:brl,countAxis:num,moneyAxis:num,title:'Evolução diária',countTitle:o.result?'Resultados':'Cliques'});
  main.append(h('section',{class:'ana-hierarchy'},h('h2',{class:'section-label'},'Campanhas → conjuntos → anúncios'),data.length?hierarchy(data):h('p',{class:'ana-note'},pending?'Aguardando dados.':noFollowers?'Nenhuma campanha de seguidores cadastrada.':'Sem veiculação nas datas cobertas para este filtro.')));
  main.append(h('details',{class:'ana-panel'},h('summary',null,'Fontes e metodologia'),h('p',{class:'ana-note'},'Fonte: Meta Ads. Conversas iniciadas atribuídas aos anúncios não representam consultas ou pacientes. Leads são eventos atribuídos pela Meta, sem conciliação com CRM. Custos = soma dos gastos / soma dos resultados do mesmo funil. Sem denominador, exibe-se traço. Nomes e IDs seguem a Meta. O botão Atualizar dados relê a última coleta disponível; não inicia uma coleta. Atribuição conforme cada conjunto, reportada pela data da impressão.')));
 }

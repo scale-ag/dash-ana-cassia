@@ -1,5 +1,19 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {metrics,filterRows,classify,mergeRows,daily,csvCell} from '../src/web/shared/model.js';import {dateInTimeZone} from '../src/web/shared/dates.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {metrics,filterRows,classify,mergeRows,daily,csvCell,reportingOptions,reportingMetrics,reportingDaily} from '../src/web/shared/model.js';import {dateInTimeZone} from '../src/web/shared/dates.js';
 const row={date:'2026-12-01',ad_id:'123',campaign_id:'456',destination_type:'WHATSAPP',spend_cents:10000,conversations:2,impressions:1000,link_clicks:10,funnel:'whatsapp'};
+test('tabelas regionais exibem conversas e custo diário e total',()=>{
+ const data=[row,{...row,date:'2026-12-02',spend_cents:5000,conversations:1}];
+ const options=reportingOptions(data,{factor:1.1385,result:null});
+ assert.equal(options.result,'conversations');
+ const total=reportingMetrics(data,options);assert.equal(total.results,3);assert.equal(total.cost,56.925000000000004);
+ const points=reportingDaily(data,{since:'2026-12-01',until:'2026-12-02'},{coverage:{since:'2026-12-01',until:'2026-12-02'}},options);
+ assert.equal(points[0].metrics.results,2);assert.equal(points[1].metrics.results,1);
+});
+test('recorte misto mantém resultados e custos de cada funil separados',()=>{
+ const data=[row,{...row,funnel:'leads',leads:4,spend_cents:20000},{...row,funnel:'trafego',spend_cents:30000}];
+ const total=reportingMetrics(data,reportingOptions(data,{factor:1,result:null}));
+ assert.equal(total.spend,600);assert.equal(total.results,null);
+ assert.deepEqual(total.breakdown.map(b=>[b.label,b.results,b.cost]),[['conversas',2,50],['leads',4,50]]);
+});
 test('abas regionais incluem todos os funis da região e respeitam campanha',()=>{
  const data=[{...row,region:'Bahia'},{...row,campaign_id:'789',funnel:'leads',region:'Bahia'},{...row,region:'Alagoas'},{...row,region:'Telemedicina'},{...row,region:'Pernambuco'}];
  const state={since:'2026-12-01',until:'2026-12-01',view:'bahia'};

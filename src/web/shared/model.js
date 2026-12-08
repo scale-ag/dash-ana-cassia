@@ -35,6 +35,24 @@ export function daily(rows,state,snapshot,opts) {
   const byDate=new Map(); for(const r of rows){if(!byDate.has(r.date))byDate.set(r.date,[]);byDate.get(r.date).push(r);}
   return eachDay(state.since,state.until).map(date=>{const covered=date>=snapshot.coverage.since&&date<=snapshot.coverage.until;const m=metrics(byDate.get(date)||[],opts);return {date,covered,partial:date===snapshot.today,values:{...m},metrics:m};});
 }
+export function reportingOptions(rows, base={}) {
+  if(base.result) return base;
+  const funnels=[...new Set(rows.map(r=>r.funnel))];
+  const funnel=funnels.length===1?FUNNELS[funnels[0]]:null;
+  return funnel?.result ? {...base,result:funnel.result,resultLabel:funnel.resultLabel} : base;
+}
+export function reportingMetrics(rows, options={}) {
+  const result=metrics(rows,options);
+  if(options.result) return result;
+  result.breakdown=['whatsapp','leads'].filter(key=>rows.some(r=>r.funnel===key)).map(key=>({
+    label:key==='whatsapp'?'conversas':'leads',
+    ...metrics(rows.filter(r=>r.funnel===key),{...options,result:FUNNELS[key].result})
+  }));
+  return result;
+}
+export function reportingDaily(rows,state,snapshot,options={}) {
+  return daily(rows,state,snapshot,options).map(point=>({...point,metrics:reportingMetrics(rows.filter(r=>r.date===point.date),options)}));
+}
 export function mergeRows(previous,fresh,since,until) {
   const map=new Map();
   for(const r of [...previous.filter(r=>r.date<since||r.date>until),...fresh]) {
