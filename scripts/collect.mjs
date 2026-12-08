@@ -26,7 +26,7 @@ try {
    total=await client.getAll('act_'+config.account_id+'/insights',{...base,level:'account',fields:'spend,date_start,impressions,inline_link_clicks,actions',time_range});
    expected=total.reduce((s,r)=>s+cents(r.spend),0);actual=raw.reduce((s,r)=>s+cents(r.spend),0);
    if(Math.abs(expected-actual)<=Math.max(5,raw.length))break;
-   if(attempt===2)throw Error('Conciliação de gasto da conta e anúncios falhou após três leituras');
+   if(attempt===2)throw Error(`Conciliação de gasto falhou: ${start} a ${end}, conta ${expected} centavos, anúncios ${actual} centavos (${raw.length} linhas)`);
   }accountCents+=expected;
   for(const r of total)accountDaily.push({date:r.date_start,spend_cents:cents(r.spend),impressions:Number(r.impressions||0),link_clicks:Number(r.inline_link_clicks||0),conversations:Number(r.actions?.find(a=>a.action_type==='onsite_conversion.messaging_conversation_started_7d')?.value||0),leads:Number(r.actions?.find(a=>a.action_type==='lead')?.value||0)});
   for(const r of raw){
