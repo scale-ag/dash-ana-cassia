@@ -5,7 +5,7 @@
   "business_id": "1359030057577399",
   "timezone": "America/Los_Angeles",
   "currency": "BRL",
-  "data_start": "2026-11-01",
+  "data_start": "2026-09-01",
   "api_version": "v25.0",
   "reprocess_days": 28,
   "window_days": 7,
@@ -98,6 +98,30 @@
         "INSTAGRAM_PROFILE_AND_FACEBOOK_PAGE"
       ],
       "name": "05 - [AMA][TRAFEGO] [TELEMEDICINA]"
+    },
+    "52601966837593": {
+      "funnel": "perfil",
+      "region": "Alagoas",
+      "expected_destination": [
+        "INSTAGRAM_PROFILE"
+      ],
+      "name": "[AMA] [28/09] [VISITAS IG ] [Maceio] - Frios"
+    },
+    "52594332450393": {
+      "funnel": "whatsapp",
+      "region": "Bahia",
+      "expected_destination": [
+        "WHATSAPP"
+      ],
+      "name": "[03.09] [AMA] [VENDAS] [BAHIA]"
+    },
+    "52565567864593": {
+      "funnel": "perfil",
+      "region": "Brasil",
+      "expected_destination": [
+        "INSTAGRAM_PROFILE"
+      ],
+      "name": "[AMA][VISITA] [FRIO] [BRASIL] [BOTÃO WPP] [ O 20/10]"
     }
   },
   "validation": {
