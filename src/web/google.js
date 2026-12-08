@@ -48,8 +48,10 @@ function render(){
  const chart=h('div');const evolution=panel('Evolução diária',note('Conversões em barras · gasto e CPA em linhas'),chart,dataTable('Data',points.filter(p=>p.covered).reverse().map(p=>({name:formatDateBR(p.date)+(p.partial?' *':''),metrics:p.values})),m));
  main.append(h('div',{class:'ana-grid'},cards,evolution));
  renderComboChart(chart,{points,bars:[{key:'conversions',label:'Conversões',color:'--chart-conv'}],lines:[{key:'spend',label:'Gasto',color:'--chart-gasto'},{key:'cpa',label:'CPA',color:'--chart-cost'}],countFormat:number,moneyFormat:money,countAxis:number,moneyAxis:number,title:'Google Ads por dia',countTitle:'Conversões'});
- const grouped=googleGroups(googleFilter(snapshot.adgroups,state),'ad_group_id','ad_group_name');
- main.append(panel('Campanhas e grupos de anúncios',dataTable('Campanha · grupo',grouped.map(g=>({...g,name:g.campaign_name+' · '+g.name})),m)));
+ const campaignGroups=googleGroups(selected,'campaign_id','campaign_name');
+ main.append(panel('Campanhas',dataTable('Campanha',campaignGroups,m)));
+ const groupRows=googleFilter(snapshot.adgroups,state),grouped=googleGroups(groupRows,'ad_group_id','ad_group_name');
+ main.append(panel('Grupos de anúncios',note('Este detalhamento inclui somente campanhas com grupos de anúncios. Performance Max usa grupos de recursos; seus resultados completos estão na tabela Campanhas e nos indicadores acima.'),dataTable('Campanha · grupo',grouped.map(g=>({...g,name:g.campaign_name+' · '+g.name})),googleMetrics(groupRows))));
  const keywordControls=h('div',{class:'google-keyword-filters'},select('Exibir palavras-chave',[['period','Com veiculação no período'],['active','Ativas atualmente'],['all','Todo o inventário e histórico']],state.keywordMode,v=>{state.keywordMode=v;update();}),h('form',{onSubmit:e=>{e.preventDefault();state.keyword=e.target.elements.keyword.value.trim();update();}},h('input',{type:'search',name:'keyword','aria-label':'Buscar palavra-chave',placeholder:'Buscar palavra-chave',value:state.keyword}),h('button',{type:'submit'},'Buscar')));
  const inventory=googleKeywordRows(snapshot,state);
  const match={EXACT:'Exata',PHRASE:'Frase',BROAD:'Ampla'},status={ENABLED:'Ativa',PAUSED:'Pausada',REMOVED:'Removida'};
