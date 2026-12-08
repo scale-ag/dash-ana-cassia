@@ -1,30 +1,46 @@
 # Dashboard da Dra. Ana de Cássia
 
-Dashboard Scale para a conta `act_556723044427236`, BM `1359030057577399`. Fonte Meta Ads, somente leitura. Layout PRC, componentes genéricos de datas, DOM, gráficos e cliente HTTP adaptados da MedClinic no commit `27fc638c8ce25114f46fe03694c667b710804b9a`. Não há dados, IDs ou integrações de outros clientes.
+Produção: https://scale-ag.github.io/dash-ana-cassia/
+Repositório: https://github.com/scale-ag/dash-ana-cassia, branch main.
 
-## Estado da entrega
+## Estado verificado
 
-Implementação local com prévia de dados reais de 01 a 06/12/2026 (232 registros anúncio/dia). Repositório privado criado: https://github.com/scale-ag/dash-ana-cassia (ainda vazio; código aguardando envio). Publicação, autenticação do usuário de sistema, primeira coleta direta e execução agendada ainda pendentes. Uma prévia nunca passa pela validação de produção.
+Publicação pública autorizada por Hiago. Primeira coleta e publicação concluídas no workflow 47960051774, commit 73b8618dbf605cd0b6a963c3ea2d9a345f78f45f, em 07/12/2026 às 22:09 (Brasília). Consulte o HEAD e a execução mais recente para o estado atual.
 
-Conferência da prévia com o agregado da conta via conexão oficial Meta: R$ 622,46 brutos, 57.703 impressões, 278 cliques no link e 60 conversas. Todos batem com a soma anúncio/dia. Imposto ligado: R$ 708,67; custo por conversa R$ 11,81. Desligado: R$ 10,37 por conversa. Dez testes passaram. Interface inspecionada em desktop e celular (390 px); ajuste móvel sem transbordamento horizontal. A comparação visual com o Gerenciador e o site de produção continua pendente.
+Carga real inicial: 1.473 registros de anúncio/dia, de 01/11 a 07/12/2026; R$ 5.148,09 conciliados exatamente com o agregado da conta. Período fechado de 01 a 06/12: R$ 622,46 brutos, 60 conversas, 278 cliques no link e 57.703 impressões, iguais à conexão oficial Meta. Com imposto: R$ 708,67 e R$ 11,81 por conversa; sem imposto: R$ 10,37 por conversa.
 
-Entrada protegida local: `node scripts/secret-setup.mjs`, em `http://127.0.0.1:8790/`. Criptografa com DPAPI do Windows em `C:/workspace/ana-cassia-credentials/meta-token.dpapi`, fora do repositório. Essa entrada não envia credenciais ao chat. Nunca versionar esse arquivo. O GitHub CLI não está autenticado; o conector GitHub atual não tem escrita na conta Scale. O navegador está autenticado como scale-ag.
+Dez testes passaram localmente e no GitHub. Interface revisada em desktop e celular (390 px). No site público, período personalizado, imposto, filtro regional e hierarquia até anúncio verificados; sem erros de console. Comparação visual com o Gerenciador ainda pendente.
 
-## Fontes e configuração
+## Fontes e regras
 
-- `config/dashboard.json`: conta, BM, fuso, moeda, mapa explícito de campanhas, imposto e periodicidade.
-- Fuso da conta confirmado pela conexão Meta: **America/Los_Angeles**. O horário de coleta é exibido em Brasília; as datas das métricas seguem o fuso da conta.
-- Início proposto: **01/11/2026**, ainda ajustável. Prévia inicial somente de dezembro, identificada na interface.
-- Imposto: fator **1,1385**, mesmo padrão da PRC, uma única vez sobre gastos brutos e custos derivados. É regra de exibição da Scale; não substitui documento fiscal.
-- WhatsApp: `onsite_conversion.messaging_conversation_started_7d`, uma unidade por resultado da fonte, sem contar cliques como conversa. Cartões: gasto, conversas iniciadas, custo por conversa, cliques no link e CPC.
-- Captação: `lead` em campanhas dedicadas à conversão/formulário; eventos atribuídos pela Meta. Cartões: gasto, leads e CPL. Não há base de pacientes, agendamentos ou CRM conectada.
-- Visitas ao perfil: campanha identificada pelo destino dos conjuntos. Perfil Instagram específico e métrica de seguidores ainda precisam ser validados antes de habilitar a aba Seguidores. Não substituir seguidores por visitas.
-- Tráfego ao site: não atribuído automaticamente à captação. Campanhas e destinos desconhecidos ficam sem classificação.
-- Atribuição: configuração de cada conjunto, `action_report_time=impression`.
+- Conta act_556723044427236, BM 1359030057577399, moeda BRL.
+- Fuso dos dias: America/Los_Angeles, confirmado na conta. Horário da coleta exibido em Brasília.
+- Histórico desde 01/11/2026, adotado na ausência de outra data; ajustável.
+- Meta Ads somente leitura. Sem Google Ads, CRM ou dados de pacientes.
+- WhatsApp: onsite_conversion.messaging_conversation_started_7d. Cartões: gasto, conversas iniciadas, custo por conversa, cliques no link e CPC.
+- Captação: lead nas campanhas dedicadas a conversão/formulário. Cartões: gasto, leads e CPL.
+- Tráfego e perfil separados. Seguidores indisponíveis até validar o perfil Instagram e a métrica; visitas e cliques não substituem seguidores.
+- Mapa por IDs de campanha e validação dos destinos dos conjuntos. Casos desconhecidos ficam sem classificação.
+- Atribuição dos conjuntos, action_report_time=impression.
+- Imposto: gasto bruto × 1,1385, uma única vez, mesmo padrão PRC. Custos ponderados pela soma dos resultados, nunca média dos custos individuais. Regra de exibição, sem substituir documento fiscal.
+
+## Arquivos
+
+- config/dashboard.json: conta, BM, fuso, funis, imposto e coleta.
+- scripts/collect.mjs: carga inicial, paginação, conciliação e reprocessamento de 28 dias.
+- scripts/fetch-base.mjs: recupera o snapshot publicado para atualização incremental.
+- scripts/build.mjs e scripts/validate.mjs: geram e validam a publicação.
+- src/web/app.js e src/web/shared/model.js: interface e cálculos.
+- .github/workflows/deploy.yml: coleta e publicação.
+- .github/workflows/ci.yml: testes.
+- docs/REPASSE-CLAUDE.md: prompt de manutenção.
+- .github/workflows/bootstrap.yml: instalação manual de pacote revisado; não acessa o token Meta.
+
+Layout PRC; componentes genéricos adaptados da MedClinic no commit 27fc638c8ce25114f46fe03694c667b710804b9a, sem dados ou IDs de outros clientes.
 
 ## Comandos
 
-Requer Node 22+, sem dependências npm.
+Node 22+, sem dependências npm.
 
 ```sh
 npm test
@@ -32,9 +48,9 @@ npm run build -- --preview
 npm run preview
 ```
 
-A prévia abre em `http://127.0.0.1:8788/dash-ana-cassia/`. Se não houver coleta, mostra estado pendente sem números inventados.
+Prévia local: http://127.0.0.1:8788/dash-ana-cassia/. Sem coleta, mostra estado pendente.
 
-Para produção, fornecer `META_ACCESS_TOKEN` apenas pelo ambiente protegido ou GitHub Actions secret. Nunca colocar tokens em argumentos, frontend, commits ou mensagens.
+Produção, com META_ACCESS_TOKEN apenas em ambiente protegido:
 
 ```sh
 npm run collect
@@ -42,18 +58,24 @@ npm run build
 npm run validate
 ```
 
-## Publicação e operação
+Não colocar tokens em argumentos, commits, frontend ou mensagens. A validação bloqueia dados de prévia e snapshots incompletos ou vencidos.
 
-Destino proposto: `scale-ag/dash-ana-cassia`, branch `main`, GitHub Pages por Actions. Não confundir URL proposta com site já publicado.
+## Publicação e atualização
 
-O workflow `.github/workflows/deploy.yml` foi preparado com cron a cada dez minutos e acionamento manual. A agenda do GitHub pode atrasar; **cron-job.org ainda não configurado**. Ao habilitar o disparo externo a cada dez minutos, remover a agenda equivalente do GitHub para não duplicar coletas. No cron-job.org, usar POST `https://api.github.com/repos/scale-ag/dash-ana-cassia/actions/workflows/deploy.yml/dispatches`, body `{"ref":"main"}`, cabeçalho `Accept: application/vnd.github+json`, `Content-Type: application/json`, e `Authorization` com credencial protegida restrita a Actions deste repositório. Conferir se já existe agenda antes de criar.
+GitHub Pages por Actions, branch main. Segredo META_ACCESS_TOKEN validado; variável PUBLIC_DATA_APPROVED=true registra autorização pública. Acesso a GitHub Actions e ao usuário de sistema Meta deve ser concedido pela empresa ao gestor; este documento não concede acesso.
 
-Segredo: `META_ACCESS_TOKEN`, de usuário de sistema autorizado a ler esta conta. Variável `PUBLIC_DATA_APPROVED=true` somente após autorização do cliente para exposição dos agregados e nomes de campanhas. GitHub Pages público não fornece autenticação; conhecer a URL não é controle de acesso.
+Agenda nativa configurada nos minutos 3, 13, 23, 33, 43 e 53 de cada hora. A fila do GitHub pode atrasar execuções. A primeira execução manual foi verificada. Confira o evento schedule no Actions para confirmar execução agendada efetiva.
 
-O coletor lê anúncio/dia com paginação completa, reprocessa 28 dias e substitui toda a janela para evitar duplicação ou manter registros removidos. Concilia gasto com o nível da conta. Só grava snapshot completo por renomeação atômica. Falha em coleta, validação ou publicação preserva o site anterior e seu horário original. Dados reais ficam em `.work/` e no artefato Pages, nunca em commits.
+cron-job.org ainda não configurado: requer credencial GitHub protegida limitada a Actions deste repositório. Não reutilizar credenciais de outros clientes. Antes de cadastrar, verificar agenda equivalente. POST https://api.github.com/repos/scale-ag/dash-ana-cassia/actions/workflows/deploy.yml/dispatches, body {"ref":"main"}, Content-Type application/json, Accept application/vnd.github+json, Authorization em cabeçalho protegido. Quando o disparo externo estiver validado, remover a agenda equivalente do GitHub para evitar duplicidade. Registrar responsável e validade da credencial.
 
-Para recuperação, corrigir acesso/configuração e disparar o workflow manual. Para carga integral, rodar o coletor sem snapshot anterior em uma área de trabalho nova. Não apagar o último site íntegro. Renovar o secret caso o token seja revogado. O botão do painel apenas recarrega os dados publicados.
+Atualização manual: Actions → Atualizar dashboard Ana → Run workflow → main. O botão do painel apenas recarrega os dados já publicados.
 
-## Conferência pendente
+O coletor substitui toda a janela reprocessada, sem duplicar registros, e grava por renomeação atômica após conciliar o gasto. Falhas preservam o site anterior e seu horário de coleta. Dados agregados ficam no artefato Pages, fora dos commits.
 
-Comparar 01–06/12/2026 no Gerenciador e no site publicado: gasto bruto, conversas, cliques, leads, impostos ligado/desligado, fuso, filtros e hierarquia. Confirmar identidade do Instagram. Observar uma execução realmente disparada pela agenda antes de afirmar atualização automática verificada.
+Recuperação: corrigir acesso/configuração e executar novamente. Para carga integral, usar área de trabalho nova sem snapshot anterior; preservar o último site íntegro. Se o token for revogado, renovar o secret no GitHub. Nunca publicar a credencial.
+
+## Pendências identificadas
+
+Validar identidade do Instagram antes de habilitar seguidores, comparar visualmente o período fechado no Gerenciador e habilitar cron externo apenas com credencial restrita. Distinguir agenda configurada de execução automática observada.
+
+Agenda externa preparada e desativada: https://console.cron-job.org/jobs/9031847 (10 minutos). Falta somente a credencial GitHub restrita e o teste do disparo. Manter desativada ate validar e remover a agenda GitHub equivalente.
