@@ -9,11 +9,11 @@ export const FUNNELS = {
   pendente:{label:'Sem classificação',result:null}
 };
 export const VIEWS = {
-  geral: {label:'Visão geral',result:null},
-  seguidores: {...FUNNELS.seguidores, funnel:'seguidores'},
-  bahia: {label:'Bahia',region:'Bahia',result:null},
-  alagoas: {label:'Alagoas',region:'Alagoas',result:null},
-  telemedicina: {label:'Telemedicina',region:'Telemedicina',result:null}
+  geral: {label:'Visão geral - Meta',result:null},
+  bahia: {label:'Bahia - Meta',region:'Bahia',result:null},
+  alagoas: {label:'Alagoas - Meta',region:'Alagoas',result:null},
+  telemedicina: {label:'Telemedicina - Meta',region:'Telemedicina',result:null},
+  seguidores: {...FUNNELS.seguidores, label:'Seguidores - Meta', funnel:'seguidores'}
 };
 export function classify(row, config) {
   const rule=config.campaigns[row.campaign_id];
