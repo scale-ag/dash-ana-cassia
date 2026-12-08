@@ -9,7 +9,7 @@ Publicação pública autorizada por Hiago. Primeira coleta e publicação concl
 
 Carga real inicial: 1.473 registros de anúncio/dia, de 01/11 a 07/12/2026; R$ 5.148,09 conciliados exatamente com o agregado da conta. Período fechado de 01 a 06/12: R$ 622,46 brutos, 60 conversas, 278 cliques no link e 57.703 impressões, iguais à conexão oficial Meta. Com imposto: R$ 708,67 e R$ 11,81 por conversa; sem imposto: R$ 10,37 por conversa.
 
-Dez testes passaram localmente e no GitHub. Interface revisada em desktop e celular (390 px). No site público, período personalizado, imposto, filtro regional e hierarquia até anúncio verificados; sem erros de console. Comparação visual com o Gerenciador ainda pendente.
+A versão inicial passou dez testes localmente e no GitHub; a revisão das abas regionais passou doze testes localmente. Interface revisada em desktop e celular (390 px). No site público, período personalizado, imposto, filtro regional e hierarquia até anúncio verificados; sem erros de console. Comparação visual com o Gerenciador ainda pendente.
 
 ## Fontes e regras
 
@@ -17,9 +17,9 @@ Dez testes passaram localmente e no GitHub. Interface revisada em desktop e celu
 - Fuso dos dias: America/Los_Angeles, confirmado na conta. Horário da coleta exibido em Brasília.
 - Histórico desde 01/11/2026, adotado na ausência de outra data; ajustável.
 - Meta Ads somente leitura. Sem Google Ads, CRM ou dados de pacientes.
-- WhatsApp: onsite_conversion.messaging_conversation_started_7d. Cartões: gasto, conversas iniciadas, custo por conversa, cliques no link e CPC.
-- Captação: lead nas campanhas dedicadas a conversão/formulário. Cartões: gasto, leads e CPL.
-- Tráfego e perfil separados. Seguidores indisponíveis até validar o perfil Instagram e a métrica; visitas e cliques não substituem seguidores.
+- WhatsApp: onsite_conversion.messaging_conversation_started_7d. Conversas e custo por conversa apresentados separadamente dos leads.
+- Captação: lead nas campanhas dedicadas a conversão/formulário. Leads e CPL calculados somente com as campanhas desse funil.
+- Tráfego e perfil separados. A aba Seguidores permanece visível, sem campanha cadastrada; sua métrica fica indisponível até validar o perfil Instagram e o evento; visitas e cliques não substituem seguidores.
 - Mapa por IDs de campanha e validação dos destinos dos conjuntos. Casos desconhecidos ficam sem classificação.
 - Atribuição dos conjuntos, action_report_time=impression.
 - Imposto: gasto bruto × 1,1385, uma única vez, mesmo padrão PRC. Custos ponderados pela soma dos resultados, nunca média dos custos individuais. Regra de exibição, sem substituir documento fiscal.
@@ -82,3 +82,5 @@ Validar identidade do Instagram antes de habilitar seguidores e comparar visualm
 Operação externa configurada em 07/12/2026: cron-job.org 9031847, POST a cada 10 minutos para o workflow deploy.yml na main. Token Ana Cassia cron-job Actions, limitado a Actions read/write e Metadata read-only de scale-ag/dash-ana-cassia; responsável Hiago/Scale; validade até 07/03/2027. Valor guardado apenas no cabeçalho Authorization do serviço. Agenda equivalente do GitHub removida para evitar duplicidade. Layout de produção também conferido em 390 px, sem transbordamento. Novembro: captação R$ 380,17 brutos, 14 leads, CPL R$ 27,16; com imposto R$ 432,82 e CPL R$ 30,92.
 
 Execução automática observada: cron-job.org em 07/12/2026 às 22:30:14 (Brasília), HTTP 204; workflow 47963087244, código 92fe5be. Snapshot público atualizado às 22:30:35, com reprocessamento desde 09/11, sem duplicações e conciliação de R$ 3.933,28 no intervalo reprocessado. A primeira carga completa permaneceu preservada desde 01/11.
+
+Interface ajustada a pedido de Hiago: Visão geral + Seguidores + Bahia + Alagoas + Telemedicina. Seguidores sempre visível, com aviso de ausência de campanha. Gasto total, cliques no link e CPC são os três primeiros cartões de todas as abas. Abas regionais incluem todos os funis da região, com conversas e leads separados. Hierarquia preserva nomes exatos e IDs nos três níveis, com gasto, cliques e CPC em cada resumo. Campanha histórica de Pernambuco aparece apenas na Visão geral. Mapa explícito de IDs e nomenclaturas em config/dashboard.json; nunca usar apenas o nome como chave.

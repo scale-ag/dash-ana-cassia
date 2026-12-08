@@ -1,5 +1,20 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {metrics,filterRows,classify,mergeRows,daily,csvCell} from '../src/web/shared/model.js';import {dateInTimeZone} from '../src/web/shared/dates.js';
 const row={date:'2026-12-01',ad_id:'123',campaign_id:'456',destination_type:'WHATSAPP',spend_cents:10000,conversations:2,impressions:1000,link_clicks:10,funnel:'whatsapp'};
+test('abas regionais incluem todos os funis da região e respeitam campanha',()=>{
+ const data=[{...row,region:'Bahia'},{...row,campaign_id:'789',funnel:'leads',region:'Bahia'},{...row,region:'Alagoas'},{...row,region:'Telemedicina'},{...row,region:'Pernambuco'}];
+ const state={since:'2026-12-01',until:'2026-12-01',view:'bahia'};
+ assert.equal(filterRows(data,state).length,2);
+ assert.equal(filterRows(data,{...state,campaign:'789'})[0].funnel,'leads');
+ assert.equal(filterRows(data,{...state,view:'alagoas'}).length,1);
+ assert.equal(filterRows(data,{...state,view:'telemedicina'}).length,1);
+ assert.equal(filterRows(data,{...state,view:'geral'}).length,5);
+});
+test('seguidores não incorpora visitas ao perfil ou campanhas regionais',()=>{
+ const data=[{...row,region:'Bahia'},{...row,funnel:'perfil',region:'Telemedicina'}];
+ const selected=filterRows(data,{since:'2026-12-01',until:'2026-12-01',view:'seguidores'});
+ assert.equal(selected.length,0);
+ assert.equal(metrics(selected,{result:'follows',available:false}).results,null);
+});
 test('custos ponderados, imposto uma vez e CTR independente do imposto',()=>{const m=metrics([row,{...row,spend_cents:20000,conversations:1}],{factor:1.1385,result:'conversations'});assert.equal(m.spend,341.55);assert.equal(m.cost,113.85000000000001);assert.equal(m.ctr,1);assert.equal(metrics([row],{result:'conversations'}).cost,50);});
 test('divisor zero e métrica indisponível não são custo zero',()=>{assert.equal(metrics([],{result:'conversations'}).cost,null);assert.equal(metrics([row],{result:'follows',available:false}).results,null);});
 test('destino divergente não entra no funil',()=>{const c={campaigns:{456:{funnel:'whatsapp',expected_destination:['WHATSAPP'],region:'Bahia'}}};assert.equal(classify(row,c).funnel,'whatsapp');assert.equal(classify({...row,destination_type:'WEBSITE'},c).funnel,'pendente');});

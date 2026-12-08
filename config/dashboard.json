@@ -11,18 +11,98 @@
   "window_days": 7,
   "refresh_minutes": 10,
   "base_path": "/dash-ana-cassia/",
-  "tax": {"factor": 1.1385, "enabled_by_default": true, "label": "Padrão Scale · +13,85%", "basis": "Mesmo fator da referência PRC; aplicado uma única vez ao gasto bruto. Não substitui a nota fiscal."},
-  "attribution": {"use_unified_attribution_setting": true, "action_report_time": "impression"},
-  "campaigns": {
-    "52610426057593": {"funnel":"whatsapp","region":"Telemedicina","expected_destination":["WHATSAPP"]},
-    "52569757719193": {"funnel":"whatsapp","region":"Bahia","expected_destination":["WHATSAPP"]},
-    "52568409163193": {"funnel":"whatsapp","region":"Alagoas","expected_destination":["WHATSAPP"]},
-    "52618516852993": {"funnel":"leads","region":"Pernambuco","expected_destination":["UNDEFINED","WEBSITE"]},
-    "52618516073193": {"funnel":"leads","region":"Bahia","expected_destination":["UNDEFINED","WEBSITE"]},
-    "52615672018793": {"funnel":"leads","region":"Alagoas","expected_destination":["UNDEFINED","WEBSITE"]},
-    "52615970626993": {"funnel":"leads","region":"Alagoas","expected_destination":["ON_AD"]},
-    "52615137677793": {"funnel":"trafego","region":"Alagoas","expected_destination":["UNDEFINED","WEBSITE"]},
-    "52616899274593": {"funnel":"perfil","region":"Telemedicina","expected_destination":["INSTAGRAM_PROFILE","INSTAGRAM_PROFILE_AND_FACEBOOK_PAGE"]}
+  "tax": {
+    "factor": 1.1385,
+    "enabled_by_default": true,
+    "label": "Padrão Scale · +13,85%",
+    "basis": "Mesmo fator da referência PRC; aplicado uma única vez ao gasto bruto. Não substitui a nota fiscal."
   },
-  "validation": {"campaign_destinations":"API conferida em 2026-12-07; perfil Instagram específico ainda pendente", "ads_manager_comparison":"pendente", "public_data_approved":false}
+  "attribution": {
+    "use_unified_attribution_setting": true,
+    "action_report_time": "impression"
+  },
+  "campaigns": {
+    "52610426057593": {
+      "funnel": "whatsapp",
+      "region": "Telemedicina",
+      "expected_destination": [
+        "WHATSAPP"
+      ],
+      "name": "CPAN | E2-CAP | P2-FRIO | LEAD | CBO | 2026-11-01 | captação de leads-tlmdc"
+    },
+    "52569757719193": {
+      "funnel": "whatsapp",
+      "region": "Bahia",
+      "expected_destination": [
+        "WHATSAPP"
+      ],
+      "name": "CPAN | E2-CAP | P2-FRIO | LEAD | CBO | 2026-11-01 | captação de leads-bahia"
+    },
+    "52568409163193": {
+      "funnel": "whatsapp",
+      "region": "Alagoas",
+      "expected_destination": [
+        "WHATSAPP"
+      ],
+      "name": "CPAN | E2-CAP | P2-FRIO | LEAD | CBO | 2026-11-01 | captação de leads-alagoas"
+    },
+    "52618516852993": {
+      "funnel": "leads",
+      "region": "Pernambuco",
+      "expected_destination": [
+        "UNDEFINED",
+        "WEBSITE"
+      ],
+      "name": "03 - [AMA][LEADS] [PERNAMBUCO]"
+    },
+    "52618516073193": {
+      "funnel": "leads",
+      "region": "Bahia",
+      "expected_destination": [
+        "UNDEFINED",
+        "WEBSITE"
+      ],
+      "name": "01 [AMA][LEADS][LP][BAHIA]"
+    },
+    "52615672018793": {
+      "funnel": "leads",
+      "region": "Alagoas",
+      "expected_destination": [
+        "UNDEFINED",
+        "WEBSITE"
+      ],
+      "name": "02 [AMA][LEADS][LP][MACEIO]"
+    },
+    "52615970626993": {
+      "funnel": "leads",
+      "region": "Alagoas",
+      "expected_destination": [
+        "ON_AD"
+      ],
+      "name": "06 [LEADS][FORM][MACEIO]"
+    },
+    "52615137677793": {
+      "funnel": "trafego",
+      "region": "Alagoas",
+      "expected_destination": [
+        "UNDEFINED",
+        "WEBSITE"
+      ],
+      "name": "05- [LP CADASTRO][MACEIO]"
+    },
+    "52616899274593": {
+      "funnel": "perfil",
+      "region": "Telemedicina",
+      "expected_destination": [
+        "INSTAGRAM_PROFILE",
+        "INSTAGRAM_PROFILE_AND_FACEBOOK_PAGE"
+      ],
+      "name": "05 - [AMA][TRAFEGO] [TELEMEDICINA]"
+    }
+  },
+  "validation": {
+    "campaign_destinations": "API conferida em 2026-12-07; perfil Instagram específico ainda pendente",
+    "ads_manager_comparison": "pendente",
+    "public_data_approved": false
+  }
 }
