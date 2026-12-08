@@ -73,7 +73,7 @@ function render(){
  if(f.result){
   cards.append(card(f.resultLabel,pending?'—':num(m.results),'result'),card(f.costLabel,pending?'—':brl(m.cost)));
  }else{
-  for(const v of (state.funnel&&['whatsapp','leads'].includes(state.funnel)?[state.funnel]:['whatsapp','leads'])){
+  for(const v of (state.funnel&&state.funnel!=='whatsapp'?[]:['whatsapp'])){
    const t=metrics(data.filter(r=>r.funnel===v),opts(v));
    cards.append(card(FUNNELS[v].resultLabel,pending?'—':num(t.results),'result'));
    if(data.some(r=>r.funnel===v))cards.append(card(FUNNELS[v].costLabel,pending?'—':brl(t.cost)));
