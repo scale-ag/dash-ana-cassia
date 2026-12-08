@@ -50,6 +50,7 @@ function hierarchy(data,level=0){
 function render(){
  topbar();filters();$('account').textContent=config.account_name;const tabs=clear($('tabs'));
  for(const [id,f] of Object.entries(VIEWS)){tabs.append(h('button',{class:'nav-item','aria-current':id===state.view?'page':false,onClick:()=>{state.view=id;state.region='';state.campaign='';state.adset='';state.ad='';document.body.classList.remove('nav-open');change();}},f.label));}
+ tabs.append(h('a',{class:'nav-item',href:'./google.html'},'Google Ads'));
  const notes=[];if(snapshot.kind==='pending')notes.push('Aguardando a primeira coleta. Nenhum valor exibido é uma estimativa de desempenho.');
  if(snapshot.kind==='connector-preview')notes.push('Prévia com dados reais da conexão Meta. Coleta automática e conferência no Gerenciador ainda pendentes.');
  if(state.since<snapshot.coverage.since||state.until>snapshot.coverage.until)notes.push(`Cobertura disponível: ${formatDateBR(snapshot.coverage.since)} a ${formatDateBR(snapshot.coverage.until)}. Dias fora da cobertura não são tratados como zero.`);

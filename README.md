@@ -16,7 +16,7 @@ A versão inicial passou dez testes localmente e no GitHub; a revisão das abas 
 - Conta act_556723044427236, BM 1359030057577399, moeda BRL.
 - Fuso dos dias: America/Los_Angeles, confirmado na conta. Horário da coleta exibido em Brasília.
 - Histórico desde 01/11/2026, adotado na ausência de outra data; ajustável.
-- Meta Ads somente leitura. Sem Google Ads, CRM ou dados de pacientes.
+- Meta Ads somente leitura. Google Ads tem coleta e visualização próprias; CRM e dados de pacientes não são coletados.
 - WhatsApp: onsite_conversion.messaging_conversation_started_7d. Conversas e custo por conversa apresentados separadamente dos leads.
 - Captação: lead nas campanhas dedicadas a conversão/formulário. Leads e CPL calculados somente com as campanhas desse funil.
 - Tráfego e perfil separados. A aba Seguidores permanece visível, sem campanha cadastrada; sua métrica fica indisponível até validar o perfil Instagram e o evento; visitas e cliques não substituem seguidores.

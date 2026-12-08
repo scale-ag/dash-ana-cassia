@@ -2,3 +2,5 @@
 .subbar label{min-width:0}.subbar select{min-width:0}@media(max-width:760px){.subbar{display:grid;grid-template-columns:1fr!important}.subbar label{display:grid;grid-template-columns:70px minmax(0,1fr)}.subbar select{max-width:100%;width:100%}.main-area{min-width:0}.ana-table{max-width:none}}
 
 .ana-card.traffic{background:var(--step-conv-bg)}
+
+.nav a.nav-item{display:block;text-decoration:none;box-sizing:border-box;color:inherit;padding:12px 18px}.google-section{margin-bottom:16px}.google-section li{font-size:12px;line-height:1.7;overflow-wrap:anywhere}.google-keyword-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.google-keyword-filters label{font-size:12px}.google-section .ana-table td:first-child{white-space:normal;min-width:180px;max-width:430px}

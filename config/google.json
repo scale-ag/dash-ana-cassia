@@ -1,0 +1,11 @@
+{
+  "customer_id": "6372377933",
+  "account_name": "Dra Ana Pediatra - Maceió",
+  "timezone": "America/Sao_Paulo",
+  "currency": "BRL",
+  "data_start": "2026-11-01",
+  "api_version": "v25",
+  "reprocess_days": 28,
+  "refresh_minutes": 10,
+  "cloud_project": "quixotic-tesla-517101-c2"
+}
