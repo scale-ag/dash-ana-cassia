@@ -16,3 +16,21 @@ Operação externa configurada em 07/12/2026: cron-job.org 9031847, POST a cada 
 Execução automática observada: cron-job.org em 07/12/2026 às 22:30:14 (Brasília), HTTP 204; workflow 47963087244, código 92fe5be. Snapshot público atualizado às 22:30:35, com reprocessamento desde 09/11, sem duplicações e conciliação de R$ 3.933,28 no intervalo reprocessado. A primeira carga completa permaneceu preservada desde 01/11.
 
 Interface ajustada a pedido de Hiago: Visão geral + Seguidores + Bahia + Alagoas + Telemedicina. Seguidores sempre visível, com aviso de ausência de campanha. Gasto total, cliques no link e CPC são os três primeiros cartões de todas as abas. Abas regionais incluem todos os funis da região, com conversas e leads separados. Hierarquia preserva nomes exatos e IDs nos três níveis, com gasto, cliques e CPC em cada resumo. Campanha histórica de Pernambuco aparece apenas na Visão geral. Mapa explícito de IDs e nomenclaturas em config/dashboard.json; nunca usar apenas o nome como chave.
+## Atualização autoritativa — revisão de 08/12/2026
+
+Use este bloco como prompt de repasse; ele prevalece sobre os registros anteriores deste documento.
+
+Vou assumir a manutenção do dashboard Dra. Ana, repositório https://github.com/scale-ag/dash-ana-cassia, main. Leia docs/REVISAO-2026-12-08.md e confirme o HEAD. Revisão publicada no workflow 48044215390, ambas as coletas bem-sucedidas, 27 testes aprovados. Nota técnica 97/100.
+
+Meta: act_556723044427236, BRL, America/Los_Angeles. Google: 6372377933, BRL, America/Maceio. Histórico desde 01/11/2026, reprocessamento 28 dias. Meta esquema 2 inclui landing_page_views; não descarte os primeiros dias. Visão geral só Meta, Google separado. Preserve primeiros cartões Meta gasto/cliques/CPC, resultados e custos separados por funil. Imposto Meta bruto × 1,1385 uma vez; nunca no Google. Não substitua seguidores por visitas ao perfil. Não há campanha dedicada a seguidores no mapa validado.
+
+WhatsApp usa onsite_conversion.messaging_conversation_started_7d; captação usa lead nas campanhas dedicadas. Não somar eventos secundários de outro funil. Google usa metrics.conversions, não all_conversions nem CRM. Novembro: Meta R$ 4.410,07, 3.099 cliques, 399.541 impressões, 575 visitas à página; WhatsApp 361 conversas / R$ 3.839,08 do funil; leads 14 / R$ 380,17. Google R$ 1.520,057372, 229 cliques, 1.970 impressões e 30 conversões. Conciliação API Meta por campanha e Google por dia, sem diferenças.
+
+Filtros em cascata limpam seleções inválidas; gráfico selecionável; métricas completas nas tabelas e hierarquia. Palavras-chave históricas incluem pausadas/removidas; segmentação atual separada de locais alcançados. JS/CSS versionados; interface detecta novas versões. Leia src/web/shared/review-model.js e src/web/version.js antes de alterar.
+
+Node 22+, npm test, npm run build -- --preview e npm run preview. Produção: fetch-base, coletores, build e validate. Falha preserva cada fonte independentemente; publicação exige pelo menos uma fonte recente e valida ambas. Verifique desktop, celular, site público e execução recorrente após mudanças.
+
+Segredos GitHub META_ACCESS_TOKEN e GOOGLE_ADS_OAUTH; PUBLIC_DATA_APPROVED=true já autorizado. Google OAuth em produção, acesso Exploração, projeto quixotic-tesla-517101-c2. Nunca exponha credenciais. Cron-job.org 9031847 a cada 10 minutos; não duplique a agenda. Token de disparo limitado ao repositório, expiração registrada 07/03/2027, responsável Hiago/Scale. Aguarde meu pedido de mudança.
+
+---
+
