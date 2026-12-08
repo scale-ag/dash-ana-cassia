@@ -22,7 +22,7 @@ export function classify(row, config) {
 }
 export function filterRows(rows, state) {
   const view=VIEWS[state.view];
-  return rows.filter(r=>r.date>=state.since&&r.date<=state.until&&(view?.region?r.region===view.region:state.view==='geral'||r.funnel===(view?.funnel||state.view))&&(!state.region||r.region===state.region)&&(!state.campaign||r.campaign_id===state.campaign)&&(!state.adset||r.adset_id===state.adset)&&(!state.ad||r.ad_id===state.ad));
+  return rows.filter(r=>r.date>=state.since&&r.date<=state.until&&(view?.region?r.region===view.region:state.view==='geral'||r.funnel===(view?.funnel||state.view))&&(!state.funnel||r.funnel===state.funnel)&&(!state.region||r.region===state.region)&&(!state.campaign||r.campaign_id===state.campaign)&&(!state.adset||r.adset_id===state.adset)&&(!state.ad||r.ad_id===state.ad));
 }
 export function metrics(rows, {factor=1,result=null,available=true}={}) {
   const sum=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);

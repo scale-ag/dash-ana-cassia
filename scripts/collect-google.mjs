@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {createGoogleClient} from '../src/node/google-client.js';
 import {dateInTimeZone,addDays} from '../src/web/shared/dates.js';
-import {mergeGoogleRows} from '../src/web/shared/google-model.js';
+import {mergeGoogleRows,validateGoogleSnapshot} from '../src/web/shared/google-model.js';
 const config=JSON.parse(await readFile('config/google.json','utf8'));
 const output='.work/google.json';
 try{
@@ -15,7 +15,8 @@ try{
  if(String(identity?.id)!==config.customer_id||identity.currencyCode!==config.currency||identity.timeZone!==config.timezone)throw Error('Identidade, moeda ou fuso Google divergente');
  let previous=null;try{previous=JSON.parse(await readFile(output,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
  if(previous&&previous.customer_id!==config.customer_id)throw Error('Snapshot Google de outra conta');
- const today=dateInTimeZone(new Date(),config.timezone),since=previous?.kind==='production'?[config.data_start,addDays(previous.coverage.until,-config.reprocess_days)].sort().at(-1):config.data_start,until=today;
+ const validPrevious=previous?.kind==='production'&&previous.coverage?.since===config.data_start&&previous.timezone===config.timezone&&previous.currency===config.currency;
+ const today=dateInTimeZone(new Date(),config.timezone),since=validPrevious?[config.data_start,addDays(previous.coverage.until,-config.reprocess_days)].sort().at(-1):config.data_start,until=today;
  const period=`segments.date BETWEEN '${since}' AND '${until}'`;
  const mf='metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions';
  const cf='campaign.id, campaign.name, campaign.status';
@@ -40,7 +41,8 @@ try{
  const keyword=r=>({...normalize(r),keyword_id:String(r.adGroupCriterion.criterionId),keyword_key:`${r.adGroup.id}:${r.adGroupCriterion.criterionId}`,keyword:r.adGroupCriterion.keyword.text,match_type:r.adGroupCriterion.keyword.matchType,status:r.adGroupCriterion.status});
  const fresh={campaigns:campaignRows.map(normalize),adgroups:adgroupRows.map(normalize),keywords:keywordRows.map(keyword),locations:geoRows.map(r=>({...normalize(r),location_id:r.segments?.geoTargetCity||`country:${r.geographicView.countryCriterionId}`,location:geoNames[r.segments?.geoTargetCity]||'Local não detalhado',location_type:r.geographicView.locationType})),actions:actions.map(r=>({...normalize(r),action_id:r.segments.conversionAction,action_name:r.segments.conversionActionName}))};
  const snapshot={kind:'production',schema_version:1,customer_id:config.customer_id,account_name:identity.descriptiveName,timezone:identity.timeZone,currency:identity.currencyCode,generated_at:new Date().toISOString(),today,coverage:{since:config.data_start,until},api_version:config.api_version,keyword_inventory:keywordInventory.map(keyword),targets:targets.map(r=>({...normalize(r),id:String(r.campaignCriterion.criterionId),negative:r.campaignCriterion.negative||false,type:r.campaignCriterion.type,name:geoNames[r.campaignCriterion.location?.geoTargetConstant]||'',proximity:r.campaignCriterion.proximity||null})),conversion_settings:conversionSettings.map(r=>r.conversionAction)};
- for(const [key,data]of Object.entries(fresh))snapshot[key]=mergeGoogleRows(previous?.[key]||[],data,since);
+ for(const [key,data]of Object.entries(fresh))snapshot[key]=mergeGoogleRows(validPrevious?previous[key]||[]:[],data,since);
+ validateGoogleSnapshot(snapshot,config);
  for(const key of ['campaigns','adgroups','keywords','locations'])for(const row of snapshot[key])for(const m of ['cost_micros','clicks','impressions','conversions'])if(!Number.isFinite(row[m])||row[m]<0)throw Error('Métrica Google inválida');
  await mkdir('.work',{recursive:true});await writeFile(output+'.next',JSON.stringify(snapshot));await rename(output+'.next',output);console.log(`Google Ads: ${snapshot.campaigns.length} registros campanha/dia, conta ${config.customer_id}, ${since} a ${until}.`);
 }catch(e){console.error('Google: última coleta preservada. '+String(e.message).replace(/ya29\.[\w.-]+|GOCSPX-[\w-]+|1\/\/[\w-]+/g,'[REDACTED]'));process.exitCode=1;}

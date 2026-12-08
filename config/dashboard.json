@@ -103,6 +103,7 @@
   "validation": {
     "campaign_destinations": "API conferida em 2026-12-07; perfil Instagram específico ainda pendente",
     "ads_manager_comparison": "pendente",
-    "public_data_approved": false
+    "public_data_approved": true,
+    "api_comparison": "Novembro/2026 por campanha conciliado com Meta Ads Oficial em 08/12/2026"
   }
 }
