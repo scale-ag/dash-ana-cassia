@@ -64,9 +64,9 @@ Não colocar tokens em argumentos, commits, frontend ou mensagens. A validação
 
 GitHub Pages por Actions, branch main. Segredo META_ACCESS_TOKEN validado; variável PUBLIC_DATA_APPROVED=true registra autorização pública. Acesso a GitHub Actions e ao usuário de sistema Meta deve ser concedido pela empresa ao gestor; este documento não concede acesso.
 
-Agenda nativa configurada nos minutos 3, 13, 23, 33, 43 e 53 de cada hora. A fila do GitHub pode atrasar execuções. A primeira execução manual foi verificada. Confira o evento schedule no Actions para confirmar execução agendada efetiva.
+Agenda externa ativa no cron-job.org: https://console.cron-job.org/jobs/9031847, a cada dez minutos (*/10 * * * *, America/Sao_Paulo). POST para https://api.github.com/repos/scale-ag/dash-ana-cassia/actions/workflows/deploy.yml/dispatches, body {"ref":"main"}. Cabeçalhos Content-Type application/json, Accept application/vnd.github+json e Authorization protegido. A agenda nativa do GitHub foi removida para evitar duplicidade. O GitHub ainda pode levar algum tempo para executar e publicar após o disparo.
 
-cron-job.org ainda não configurado: requer credencial GitHub protegida limitada a Actions deste repositório. Não reutilizar credenciais de outros clientes. Antes de cadastrar, verificar agenda equivalente. POST https://api.github.com/repos/scale-ag/dash-ana-cassia/actions/workflows/deploy.yml/dispatches, body {"ref":"main"}, Content-Type application/json, Accept application/vnd.github+json, Authorization em cabeçalho protegido. Quando o disparo externo estiver validado, remover a agenda equivalente do GitHub para evitar duplicidade. Registrar responsável e validade da credencial.
+Token GitHub Ana Cassia cron-job Actions: apenas Actions read/write e Metadata read-only de scale-ag/dash-ana-cassia; sem permissões de conta, conteúdo ou outros repositórios privados. Responsável: Hiago/Scale. Expiração: 07/03/2027. Renovar no GitHub e atualizar o cabeçalho protegido do agendador antes dessa data. Não registrar o valor em documentação.
 
 Atualização manual: Actions → Atualizar dashboard Ana → Run workflow → main. O botão do painel apenas recarrega os dados já publicados.
 
@@ -76,6 +76,9 @@ Recuperação: corrigir acesso/configuração e executar novamente. Para carga i
 
 ## Pendências identificadas
 
-Validar identidade do Instagram antes de habilitar seguidores, comparar visualmente o período fechado no Gerenciador e habilitar cron externo apenas com credencial restrita. Distinguir agenda configurada de execução automática observada.
+Validar identidade do Instagram antes de habilitar seguidores e comparar visualmente o período fechado no Gerenciador. A conferência numérica já foi feita pela conexão oficial Meta.
 
-Agenda externa preparada e desativada: https://console.cron-job.org/jobs/9031847 (10 minutos). Falta somente a credencial GitHub restrita e o teste do disparo. Manter desativada ate validar e remover a agenda GitHub equivalente.
+
+Operação externa configurada em 07/12/2026: cron-job.org 9031847, POST a cada 10 minutos para o workflow deploy.yml na main. Token Ana Cassia cron-job Actions, limitado a Actions read/write e Metadata read-only de scale-ag/dash-ana-cassia; responsável Hiago/Scale; validade até 07/03/2027. Valor guardado apenas no cabeçalho Authorization do serviço. Agenda equivalente do GitHub removida para evitar duplicidade. Layout de produção também conferido em 390 px, sem transbordamento. Novembro: captação R$ 380,17 brutos, 14 leads, CPL R$ 27,16; com imposto R$ 432,82 e CPL R$ 30,92.
+
+Execução automática observada: cron-job.org em 07/12/2026 às 22:30:14 (Brasília), HTTP 204; workflow 47963087244, código 92fe5be. Snapshot público atualizado às 22:30:35, com reprocessamento desde 09/11, sem duplicações e conciliação de R$ 3.933,28 no intervalo reprocessado. A primeira carga completa permaneceu preservada desde 01/11.
