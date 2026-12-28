@@ -36,3 +36,16 @@ test('recoleta substitui a janela inteira e não duplica',()=>{assert.equal(merg
 test('filtros aplicam data, funil e IDs',()=>{assert.equal(filterRows([row],{since:'2026-12-01',until:'2026-12-01',view:'whatsapp',campaign:'456'}).length,1);assert.equal(filterRows([row],{since:'2026-12-02',until:'2026-12-02',view:'geral'}).length,0);});
 test('dias ausentes não viram zero e fuso segue a conta',()=>{const d=daily([],{since:'2026-12-01',until:'2026-12-02'},{coverage:{since:'2026-12-02',until:'2026-12-02'},today:'2026-12-02'},{});assert.equal(d[0].covered,false);assert.equal(d[1].covered,true);assert.equal(dateInTimeZone(new Date('2026-12-07T04:00:00Z'),'America/Los_Angeles'),'2026-12-06');});
 test('exportação impede fórmula em nome vindo da Meta',()=>{assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('A "B"'),'"A ""B"""');});
+
+import {follows} from '../src/node/follows.js';
+test('Seguidores da Ana por anúncio, com identificação de novos conjuntos e sem visitas comuns',()=>{
+ const cfg={campaigns:{}};
+ const ad={...row,campaign_id:'123',destination_type:'INSTAGRAM_PROFILE',adset_name:'Seguidores - Bahia e Alagoas',campaign_name:'top reels',follows:4};
+ assert.equal(classify(ad,cfg).funnel,'seguidores');
+ assert.equal(classify({...ad,adset_name:'Visitas ao perfil'},cfg).funnel,'pendente');
+ assert.equal(classify({...ad,destination_type:'WHATSAPP'},cfg).funnel,'pendente');
+ assert.equal(follows([{value:'3'},{value:'1'}]),4);
+ assert.equal(follows(undefined),0);
+ assert.throws(()=>follows('x'));
+ assert.equal(metrics([ad],{result:'follows'}).cost,ad.spend_cents/400);
+});

@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ana-cassia-pages
+  group: ana-cassia-pages-v2
   cancel-in-progress: false
 jobs:
   build:
@@ -44,6 +44,7 @@ jobs:
           path: dist
           retention-days: 1
   deploy:
+    timeout-minutes: 10
     needs: build
     runs-on: ubuntu-latest
     permissions:

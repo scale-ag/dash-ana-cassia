@@ -22,6 +22,12 @@
     "action_report_time": "impression"
   },
   "campaigns": {
+    "52623766954793": {
+      "funnel": "seguidores",
+      "region": "Bahia e Alagoas",
+      "expected_destination": ["INSTAGRAM_PROFILE"],
+      "name": "DRAC | E1-DIST | P2-FRIO | TRFG | CBO | 2026-12-16 | top reels"
+    },
     "52610426057593": {
       "funnel": "whatsapp",
       "region": "Telemedicina",

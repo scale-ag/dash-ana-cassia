@@ -17,6 +17,9 @@ export const VIEWS = {
 };
 export function classify(row, config) {
   const rule=config.campaigns[row.campaign_id];
+  if(!rule && row.destination_type==='INSTAGRAM_PROFILE' &&
+      /\b(?:seguidor(?:es)?|followers?)\b/i.test([row.campaign_name,row.adset_name].join(' ').replaceAll('_',' ')))
+    return {...row,funnel:'seguidores',region:'Não definida'};
   if(!rule || !rule.expected_destination.includes(row.destination_type)) return {...row,funnel:'pendente',region:rule?.region||'Não definida'};
   return {...row,funnel:rule.funnel,region:rule.region};
 }
