@@ -21,3 +21,27 @@ test('recupera erro temporário e rejeita uma base de outra conta',async()=>{
  assert.equal(attempts,2);
  await assert.rejects(loadPublic('google',get,async()=>{}));
 });
+
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('a coleta sobrescreve .work, mas a comparação usa o horário inicial',()=>{
+ const cwd=mkdtempSync(join(tmpdir(),'ana-check-'));
+ const script=fileURLToPath(new URL('../scripts/check-refresh.mjs',import.meta.url));
+ const run=mode=>execFileSync(process.execPath,[script,mode],{cwd,env:{...process.env,GITHUB_OUTPUT:''},encoding:'utf8'});
+ const write=(dir,time)=>{
+   mkdirSync(join(cwd,dir),{recursive:true});
+   const base={kind:'production',generated_at:new Date(time).toISOString()};
+   writeFileSync(join(cwd,dir,'snapshot.json'),JSON.stringify({...base,account_id:'556723044427236',rows:[]}));
+   writeFileSync(join(cwd,dir,'google.json'),JSON.stringify({...base,customer_id:'6372377933',campaigns:[]}));
+ };
+ try{
+   write('.work',old);
+   run('prepare');
+   write('.work',now);
+   write('dist/data',now);
+   assert.match(run('record'),/times [0-9]+,[0-9]+/);
+ }finally{rmSync(cwd,{recursive:true,force:true});}
+});

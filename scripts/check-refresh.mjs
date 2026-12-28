@@ -1,4 +1,4 @@
-import {readFile,appendFile} from 'node:fs/promises';
+import {readFile,appendFile,writeFile} from 'node:fs/promises';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {sources,timestamp,needsRefresh,loadPublic,canPublish} from '../src/node/refresh.js';
 const output=async (key,value)=>{
@@ -10,10 +10,11 @@ const times=dir=>Promise.all(sources.map(async key=>timestamp(key,dir?
 const mode=process.argv[2];
 if(mode==='prepare'){
  const current=await times('.work');
+ await writeFile('.work/before.json',JSON.stringify(current));
  await output('refresh',process.env.GITHUB_EVENT_NAME!=='schedule'||needsRefresh(current));
 }else if(mode==='record'){
  const next=await times('dist/data');
- if(!canPublish(next,await times('.work')))throw Error('Nenhuma coleta nova válida. Mantida a versão anterior.');
+ if(!canPublish(next,JSON.parse(await readFile('.work/before.json','utf8'))))throw Error('Nenhuma coleta nova válida. Mantida a versão anterior.');
  await output('times',next.join(','));
 }else if(mode==='guard'){
  const next=process.env.EXPECTED.split(',').map(Number);
